@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "description": "GitHubリポジトリ内の public/pdfs/ に配置した公開可能な過去問PDFを自動認識するためのマニフェストファイルです。",
+  "items": []
+}
