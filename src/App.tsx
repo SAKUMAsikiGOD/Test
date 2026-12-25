@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AdBannerSlot } from './components/AdBannerSlot';
 import { AddPrivateSchoolModal } from './components/AddPrivateSchoolModal';
 import { BackupRestoreModal } from './components/BackupRestoreModal';
 import { Header } from './components/Header';
 import { JapanRegionBrowser } from './components/JapanRegionBrowser';
+import { LegalInfoModal, type LegalModalTab } from './components/LegalInfoModal';
 import { PdfViewerModal } from './components/PdfViewerModal';
 import { PrefectureExamWorkspace } from './components/PrefectureExamWorkspace';
 import { UploadExamModal } from './components/UploadExamModal';
+import { ADSENSE_CONFIG, SITE_LEGAL_INFO } from './config/monetization';
 import { OFFICIAL_EXAM_PDFS } from './data/officialExamPdfs';
 import { PREFECTURE_BY_CODE, PREFECTURES } from './data/prefectures';
 import { DEFAULT_PRIVATE_SCHOOLS } from './data/privateSchools';
 import { filterExamFiles, filterOfficialPdfs, filterPrefectures } from './lib/examUtils';
+import { ensureAdSenseScriptLoaded } from './lib/monetizationUtils';
 import { createDemoExamPair } from './lib/samplePdfGenerator';
 import {
   clearUrlOverride,
@@ -64,6 +68,13 @@ export function App() {
   const [droppedUploadFiles, setDroppedUploadFiles] = useState<File[] | undefined>(undefined);
   const [addSchoolModalOpen, setAddSchoolModalOpen] = useState(false);
   const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const [legalModalState, setLegalModalState] = useState<{
+    isOpen: boolean;
+    tab: LegalModalTab;
+  }>({
+    isOpen: false,
+    tab: 'privacy',
+  });
 
   const [viewerState, setViewerState] = useState<{
     isOpen: boolean;
@@ -111,6 +122,10 @@ export function App() {
   useEffect(() => {
     loadAllData();
   }, [loadAllData]);
+
+  useEffect(() => {
+    ensureAdSenseScriptLoaded();
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -346,12 +361,44 @@ export function App() {
           onDeleteFile={handleDeleteFile}
           onUpdateStatus={handleUpdateStatus}
         />
+
+        <AdBannerSlot
+          slotId={ADSENSE_CONFIG.slots.footerTop}
+          format="horizontal"
+          label="スポンサー広告"
+        />
       </main>
 
       <footer className="mt-12 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-        <div className="mx-auto max-w-7xl px-4">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-4">
           <p>
             47都道府県 高校入試過去問ポータル＆アーカイブ — 公式リンクは各都道府県教育委員会ページへ接続し、取り込んだPDFはお使いのブラウザ（IndexedDB）に安全に保存されます。
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] font-medium">
+            <button
+              type="button"
+              onClick={() => setLegalModalState({ isOpen: true, tab: 'privacy' })}
+              className="text-slate-600 underline-offset-4 hover:text-blue-600 hover:underline dark:text-slate-300 dark:hover:text-blue-400"
+            >
+              プライバシーポリシー（広告・Cookie）
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalModalState({ isOpen: true, tab: 'disclaimer' })}
+              className="text-slate-600 underline-offset-4 hover:text-blue-600 hover:underline dark:text-slate-300 dark:hover:text-blue-400"
+            >
+              免責事項・著作権について
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalModalState({ isOpen: true, tab: 'contact' })}
+              className="text-slate-600 underline-offset-4 hover:text-blue-600 hover:underline dark:text-slate-300 dark:hover:text-blue-400"
+            >
+              運営者情報・お問い合わせ
+            </button>
+          </div>
+          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+            © {new Date().getFullYear()} {SITE_LEGAL_INFO.operatorName}
           </p>
         </div>
       </footer>
@@ -386,6 +433,12 @@ export function App() {
         isOpen={backupModalOpen}
         onClose={() => setBackupModalOpen(false)}
         onRestored={loadAllData}
+      />
+
+      <LegalInfoModal
+        isOpen={legalModalState.isOpen}
+        initialTab={legalModalState.tab}
+        onClose={() => setLegalModalState((s) => ({ ...s, isOpen: false }))}
       />
 
       {toast && (

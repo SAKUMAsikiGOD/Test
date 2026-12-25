@@ -62,3 +62,26 @@ npm run check-links  # 47都道府県の公式URL疎通確認
 
 ### 公開可能なPDFをサイトに最初から同梱したい場合
 著作権上配布が許可されている自作資料や許諾済みPDFを `public/pdfs/` に配置し、`public/data/hosted-pdfs.json` の `items` 配列へメタデータを記述してプッシュすると、サイトを開いたすべての利用者がそのPDFを閲覧・ダウンロードできるようになります。
+
+---
+
+## 広告・アフィリエイト収益化の設定手順
+
+本アプリには Google AdSense の広告表示枠、受験生向け過去問題集（Amazon・楽天）・学習サービス（ASP）のアフィリエイト枠、および審査対応用のプライバシーポリシー・免責事項・運営者情報モーダル、`public/ads.txt` テンプレートが組み込まれています。
+
+1. **設定ファイルを編集する（`src/config/monetization.ts`）**
+   - **Google AdSense を有効化する場合**：
+     - `ADSENSE_CONFIG.clientId` に `ca-pub-xxxxxxxxxxxxxxxx` を設定
+     - `ADSENSE_CONFIG.slots.workspaceBottom` と `footerTop` に取得した広告ユニットID（10桁数字）を設定
+     - `ADSENSE_CONFIG.enabled` を `true` に変更
+   - **アフィリエイトを有効化する場合**：
+     - `AFFILIATE_CONFIG.amazonTag` に Amazon アソシエイトのトラッキングID（例：`yourname-22`）を設定
+     - `AFFILIATE_CONFIG.rakutenAffiliateId` に楽天アフィリエイトIDを設定
+     - `AFFILIATE_CONFIG.customOffers` の各項目に A8.net 等で発行した広告リンク URL を設定
+   - **審査用 連絡先を設定する**：
+     - `SITE_LEGAL_INFO.contactEmail` または `contactFormUrl` に問い合わせ先を設定
+2. **`public/ads.txt` を更新する**
+   - `public/ads.txt` 内の `pub-0000000000000000` をご自身の AdSense サイト運営者 ID に書き換えてコメント行（`#`）を外します。
+   - ※ GitHub Pages の標準 URL（`https://<user>.github.io/<repo>/`）はサブディレクトリ配信のため、Google AdSense 等の申請には独自ドメインをルートに紐づけると審査・`ads.txt` 認識がスムーズです。
+3. **GitHub にプッシュして反映する**
+   - `git add .` → `git commit` → `git push origin main` を実行すると、GitHub Actions 経由で自動的に本番サイトへ反映されます。

@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
+import { ADSENSE_CONFIG, AFFILIATE_CONFIG, SITE_LEGAL_INFO } from '../config/monetization';
 import { OFFICIAL_EXAM_PDFS } from '../data/officialExamPdfs';
 import { PREFECTURES, PREFECTURE_BY_CODE } from '../data/prefectures';
 import {
@@ -9,6 +10,11 @@ import {
   formatExamDownloadName,
   guessMetadataFromFileName,
 } from '../lib/examUtils';
+import {
+  buildAmazonSearchUrl,
+  buildRakutenSearchUrl,
+  getPastExamBookKeyword,
+} from '../lib/monetizationUtils';
 import { buildExamFilesZipBlob } from '../lib/zipDownload';
 import type { ExamFileRecord } from '../types/exam';
 
@@ -177,5 +183,36 @@ describe('公式PDF直接リンクカタログ', () => {
     expect(tokyoMath.every((x) => x.prefCode === '13' && x.subject === 'math')).toBe(true);
     const years = new Set(tokyoMath.map((x) => x.year));
     expect(years.size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('収益化・アフィリエイト・広告設定ヘルパー', () => {
+  it('都道府県コードから市販過去問題集の検索キーワードを生成できる', () => {
+    expect(getPastExamBookKeyword('13')).toBe('東京都 公立高校 入試 過去問題集');
+    expect(getPastExamBookKeyword('all')).toBe('高校入試 過去問題集 赤本');
+  });
+
+  it('Amazon / 楽天のアフィリエイト検索URLを設定IDに応じて生成できる', () => {
+    const plainAmazon = buildAmazonSearchUrl('東京都 高校入試 過去問題集');
+    expect(plainAmazon).toContain('https://www.amazon.co.jp/s?');
+    expect(plainAmazon).not.toContain('tag=');
+
+    const taggedAmazon = buildAmazonSearchUrl('東京都 高校入試 過去問題集', 'sakuma-22');
+    expect(taggedAmazon).toContain('tag=sakuma-22');
+
+    const plainRakuten = buildRakutenSearchUrl('東京都 高校入試 過去問題集');
+    expect(plainRakuten).toContain('https://books.rakuten.co.jp/search?');
+
+    const taggedRakuten = buildRakutenSearchUrl(
+      '東京都 高校入試 過去問題集',
+      '1234abcd.5678efgh'
+    );
+    expect(taggedRakuten).toContain('https://hb.afl.rakuten.co.jp/hgc/1234abcd.5678efgh/');
+  });
+
+  it('広告設定・法的情報の初期テンプレートが安全に定義されている', () => {
+    expect(ADSENSE_CONFIG.enabled).toBe(false);
+    expect(AFFILIATE_CONFIG.customOffers.length).toBeGreaterThanOrEqual(1);
+    expect(SITE_LEGAL_INFO.siteName.length).toBeGreaterThan(0);
   });
 });

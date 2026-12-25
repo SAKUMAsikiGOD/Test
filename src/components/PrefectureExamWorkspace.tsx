@@ -28,8 +28,12 @@ import {
   SUBJECT_LIST,
 } from '../data/constants';
 import type { OfficialExamPdfLink } from '../data/officialExamPdfs';
+import { OFFICIAL_EXAM_PDFS } from '../data/officialExamPdfs';
 import { PREFECTURE_BY_CODE } from '../data/prefectures';
+import { ADSENSE_CONFIG } from '../config/monetization';
 import { formatBytes } from '../lib/examUtils';
+import { AdBannerSlot } from './AdBannerSlot';
+import { StudyResourcesAffiliateSection } from './StudyResourcesAffiliateSection';
 import type {
   ExamCategory,
   ExamFileRecord,
@@ -911,6 +915,24 @@ export function PrefectureExamWorkspace({
           )}
         </div>
       </div>
+
+      <StudyResourcesAffiliateSection
+        prefCode={selectedPrefecture?.code ?? 'all'}
+        prefName={selectedPrefecture?.name}
+        hasNoOfficialQuestionPdf={Boolean(
+          selectedPrefecture &&
+            !OFFICIAL_EXAM_PDFS.some(
+              (p) =>
+                p.prefCode === selectedPrefecture.code && p.documentRole === 'question',
+            ),
+        )}
+      />
+
+      <AdBannerSlot
+        slotId={ADSENSE_CONFIG.slots.workspaceBottom}
+        format="auto"
+        label="スポンサー広告"
+      />
     </div>
   );
 }
