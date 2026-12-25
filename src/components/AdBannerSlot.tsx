@@ -44,7 +44,7 @@ export function AdBannerSlot({
     }
   }, [isLive, slotId]);
 
-  if (!isLive && !ADSENSE_CONFIG.showPlaceholdersWhenDisabled) {
+  if (!isLive && (ADSENSE_CONFIG.enabled || !ADSENSE_CONFIG.showPlaceholdersWhenDisabled)) {
     return null;
   }
 

@@ -211,7 +211,10 @@ describe('収益化・アフィリエイト・広告設定ヘルパー', () => {
   });
 
   it('広告設定・法的情報の初期テンプレートが安全に定義されている', () => {
-    expect(ADSENSE_CONFIG.enabled).toBe(false);
+    expect(typeof ADSENSE_CONFIG.enabled).toBe('boolean');
+    if (ADSENSE_CONFIG.enabled) {
+      expect(ADSENSE_CONFIG.clientId).toMatch(/^ca-pub-\d{16}$/);
+    }
     expect(AFFILIATE_CONFIG.customOffers.length).toBeGreaterThanOrEqual(1);
     expect(SITE_LEGAL_INFO.siteName.length).toBeGreaterThan(0);
   });

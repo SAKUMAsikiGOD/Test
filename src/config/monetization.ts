@@ -45,13 +45,13 @@ export interface AffiliateConfig {
 }
 
 export const ADSENSE_CONFIG: AdSenseConfig = {
-  enabled: false,
-  clientId: '',
+  enabled: true,
+  clientId: 'ca-pub-3690630302974099',
   slots: {
     workspaceBottom: '',
     footerTop: '',
   },
-  showPlaceholdersWhenDisabled: true,
+  showPlaceholdersWhenDisabled: false,
 };
 
 export const AFFILIATE_CONFIG: AffiliateConfig = {
