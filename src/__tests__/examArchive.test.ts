@@ -214,6 +214,9 @@ describe('収益化・アフィリエイト・広告設定ヘルパー', () => {
     expect(typeof ADSENSE_CONFIG.enabled).toBe('boolean');
     if (ADSENSE_CONFIG.enabled) {
       expect(ADSENSE_CONFIG.clientId).toMatch(/^ca-pub-\d{16}$/);
+      if (ADSENSE_CONFIG.slots.workspaceBottom) {
+        expect(ADSENSE_CONFIG.slots.workspaceBottom).toMatch(/^\d+$/);
+      }
     }
     expect(AFFILIATE_CONFIG.customOffers.length).toBeGreaterThanOrEqual(1);
     expect(SITE_LEGAL_INFO.siteName.length).toBeGreaterThan(0);

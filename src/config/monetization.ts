@@ -48,7 +48,7 @@ export const ADSENSE_CONFIG: AdSenseConfig = {
   enabled: true,
   clientId: 'ca-pub-3690630302974099',
   slots: {
-    workspaceBottom: '',
+    workspaceBottom: '6057049831',
     footerTop: '',
   },
   showPlaceholdersWhenDisabled: false,
